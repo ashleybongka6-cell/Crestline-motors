@@ -1,0 +1,312 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator entry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Vehicle inventory listing priced in USD ($2,000 - $8,500 target range for starter catalog).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "make": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "year": { "type": "integer" },
+        "trim": { "type": "string", "maxLength": 80 },
+        "mileage": { "type": "integer" },
+        "condition": { "type": "string", "enum": ["New", "Fairly Used"] },
+        "bodyStyle": {
+          "type": "string",
+          "enum": ["SUV", "Sedan", "Pickup Truck", "Luxury Crossover", "Hybrid & EV", "Coupe", "Wagon", "Convertible", "Hatchback"]
+        },
+        "fuelType": { "type": "string", "maxLength": 60 },
+        "transmission": { "type": "string", "maxLength": 60 },
+        "drivetrain": { "type": "string", "maxLength": 60 },
+        "exteriorColor": { "type": "string", "maxLength": 60 },
+        "interiorColor": { "type": "string", "maxLength": 60 },
+        "doors": { "type": "integer" },
+        "seats": { "type": "integer" },
+        "vin": { "type": "string", "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 100 },
+        "price": { "type": "number" },
+        "availability": { "type": "string", "enum": ["Available", "Reserved", "Sold"] },
+        "reservedOrderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "publicationStatus": { "type": "string", "enum": ["Published", "Draft", "Archived"] },
+        "featured": { "type": "boolean" },
+        "isSample": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 2500 },
+        "warrantyInfo": { "type": "string", "maxLength": 500 },
+        "vehicleHistoryInfo": { "type": "string", "maxLength": 500 },
+        "inspectionInfo": { "type": "string", "maxLength": 500 },
+        "images": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "slug", "make", "model", "year", "trim", "mileage", "condition",
+        "bodyStyle", "fuelType", "transmission", "drivetrain", "exteriorColor",
+        "interiorColor", "doors", "seats", "vin", "price", "availability",
+        "publicationStatus", "featured", "isSample", "description", "images",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Discount": {
+      "title": "Discount",
+      "description": "Promotional vehicle offer or first-time buyer credit.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 400 },
+        "type": { "type": "string", "enum": ["percentage", "fixed"] },
+        "value": { "type": "number" },
+        "maxDiscountAmount": { "type": "number" },
+        "eligibility": { "type": "string", "enum": ["All Customers", "First-Time Buyers"] },
+        "applicableVehicleIds": { "type": "array" },
+        "combinable": { "type": "boolean" },
+        "expiresAt": { "type": "string", "maxLength": 30 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "title", "type", "value", "maxDiscountAmount", "eligibility", "applicableVehicleIds", "combinable", "active", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Full purchase order record containing buyer PII (admin-readable only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 5, "maxLength": 40, "pattern": "^CLC-[0-9]{4}-[0-9]{5}$" },
+        "lookupKey": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "customerSnapshot": { "type": "object" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountTotal": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "appliedDiscountCodes": { "type": "array" },
+        "contactPreference": { "type": "string", "enum": ["WhatsApp", "Email", "Phone"] },
+        "isFirstTimeBuyer": { "type": "boolean" },
+        "customerNotes": { "type": "string", "maxLength": 1000 },
+        "orderStatus": {
+          "type": "string",
+          "enum": [
+            "Awaiting confirmation", "Awaiting payment", "Payment under review",
+            "Payment confirmed", "Order confirmed", "Shipping code pending",
+            "Shipping code assigned", "Cancelled", "Refund requested",
+            "Refund approved", "Refunded"
+          ]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": [
+            "Awaiting Payment", "Payment Under Review", "Payment Confirmed",
+            "Refund Requested", "Refund Approved", "Refunded"
+          ]
+        },
+        "paymentVerifiedAt": { "type": "string", "maxLength": 40 },
+        "shippingCode": { "type": "string", "maxLength": 60 },
+        "shippingCodeAssignedAt": { "type": "string", "maxLength": 40 },
+        "shippingCodeSentAt": { "type": "string", "maxLength": 40 },
+        "adminNotes": { "type": "string", "maxLength": 1500 },
+        "cancellationReason": { "type": "string", "maxLength": 1000 },
+        "statusHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "orderNumber", "lookupKey", "customerSnapshot", "items", "subtotal",
+        "discountTotal", "totalAmount", "appliedDiscountCodes", "contactPreference",
+        "isFirstTimeBuyer", "customerNotes", "orderStatus", "paymentStatus",
+        "adminNotes", "statusHistory", "createdAt", "updatedAt"
+      ]
+    },
+    "OrderLookup": {
+      "title": "OrderLookup",
+      "description": "PII-isolated order status & gated shipping-code record keyed by SHA-256(orderNumber::email).",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 5, "maxLength": 40, "pattern": "^CLC-[0-9]{4}-[0-9]{5}$" },
+        "buyerFirstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "deliveryDestination": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountTotal": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "appliedDiscountCodes": { "type": "array" },
+        "contactPreference": { "type": "string", "enum": ["WhatsApp", "Email", "Phone"] },
+        "orderStatus": { "type": "string", "maxLength": 60 },
+        "paymentStatus": { "type": "string", "maxLength": 60 },
+        "paymentVerifiedAt": { "type": "string", "maxLength": 40 },
+        "shippingCode": { "type": "string", "maxLength": 60 },
+        "shippingCodeAssignedAt": { "type": "string", "maxLength": 40 },
+        "statusHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId", "orderNumber", "buyerFirstName", "deliveryDestination",
+        "items", "subtotal", "discountTotal", "totalAmount", "appliedDiscountCodes",
+        "contactPreference", "orderStatus", "paymentStatus", "statusHistory",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Customer enquiry, vehicle question, or refund request (admin-readable only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "country": { "type": "string", "maxLength": 100 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "vehicleId": { "type": "string", "maxLength": 128 },
+        "vehicleTitle": { "type": "string", "maxLength": 160 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "channel": { "type": "string", "enum": ["Contact Form", "Vehicle Enquiry", "Chatbot", "Refund Request"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["New", "In Progress", "Resolved"] },
+        "assignedAdmin": { "type": "string", "maxLength": 80 },
+        "adminReplyNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "customerName", "email", "phone", "country", "subject",
+        "channel", "message", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "WebsiteSettings": {
+      "title": "WebsiteSettings",
+      "description": "Public business contact and external shipping configuration.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "whatsappNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "phoneNumber": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 250 },
+        "operatingHours": { "type": "string", "maxLength": 120 },
+        "primaryMarket": { "type": "string", "maxLength": 80 },
+        "secondaryMarketNotes": { "type": "string", "maxLength": 300 },
+        "externalShippingName": { "type": "string", "maxLength": 120 },
+        "externalShippingUrl": { "type": "string", "maxLength": 250 },
+        "shippingCodeFormatHint": { "type": "string", "maxLength": 60 },
+        "shippingInstructions": { "type": "string", "maxLength": 600 },
+        "includeShippingInTotal": { "type": "boolean" },
+        "showSampleInventoryNotice": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "businessName", "tagline", "whatsappNumber", "phoneNumber", "email",
+        "address", "operatingHours", "primaryMarket", "externalShippingName",
+        "externalShippingUrl", "shippingInstructions", "includeShippingInTotal",
+        "showSampleInventoryNotice", "updatedAt"
+      ]
+    },
+    "WebsiteContent": {
+      "title": "WebsiteContent",
+      "description": "Editable storefront headlines, about copy, and FAQs.",
+      "type": "object",
+      "properties": {
+        "heroHeadline": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "heroSubheadline": { "type": "string", "maxLength": 600 },
+        "promoBannerText": { "type": "string", "maxLength": 200 },
+        "promoBannerEnabled": { "type": "boolean" },
+        "aboutHeadline": { "type": "string", "maxLength": 240 },
+        "aboutBody": { "type": "string", "maxLength": 2000 },
+        "purchaseProcessIntro": { "type": "string", "maxLength": 600 },
+        "faqs": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "heroHeadline", "heroSubheadline", "promoBannerText", "promoBannerEnabled",
+        "aboutHeadline", "aboutBody", "purchaseProcessIntro", "faqs", "updatedAt"
+      ]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Uploaded or seeded vehicle image asset reference.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "filename": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 600000 },
+        "sizeBytes": { "type": "integer" },
+        "mimeType": { "type": "string", "maxLength": 40 },
+        "uploadedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "filename", "url", "sizeBytes", "mimeType", "uploadedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "entityType": { "type": "string", "enum": ["Vehicle", "Order", "ShippingCode", "Discount", "Enquiry", "Settings", "Content", "Media", "Auth"] },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 800 },
+        "actor": { "type": "string", "maxLength": 120 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "action", "entityType", "entityId", "details", "actor", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator directory."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/Vehicle" },
+      "description": "Public published vehicle listings and admin-managed draft/archived listings."
+    },
+    "/discounts/{discountId}": {
+      "schema": { "$ref": "#/entities/Discount" },
+      "description": "Promotional discount codes and buyer credits."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Full purchase order records containing buyer PII (admin-only reads)."
+    },
+    "/order_lookups/{lookupKey}": {
+      "schema": { "$ref": "#/entities/OrderLookup" },
+      "description": "PII-isolated order status & gated shipping-code projection keyed by SHA-256 hash."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Customer enquiries and refund requests (write-only for public, admin-readable)."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/WebsiteSettings" },
+      "description": "Public business contact and external shipping settings."
+    },
+    "/content/{contentId}": {
+      "schema": { "$ref": "#/entities/WebsiteContent" },
+      "description": "Public website editorial copy and FAQs."
+    },
+    "/mediaAssets/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Admin-managed image asset library."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit log of sensitive administrative actions."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Crestline Cars",
+  "description": "Automotive sales platform for browsing, comparing, and ordering new and low-mileage fairly used vehicles with direct business payment coordination and external shipping-code fulfillment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
