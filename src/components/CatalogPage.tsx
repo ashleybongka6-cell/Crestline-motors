@@ -1,37 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { SEO_CATEGORIES } from '../seo/categoriesAndGuides';
 import type { Discount, Vehicle } from '../types';
+import { DEFAULT_FILTERS, type InventoryFilters } from '../utils/filters';
 import { VehicleCard } from './VehicleCard';
 
-export interface InventoryFilters {
-  query: string;
-  make: string;
-  model: string;
-  minYear: string;
-  maxYear: string;
-  maxPrice: string;
-  maxMileage: string;
-  condition: string;
-  bodyStyle: string;
-  fuelType: string;
-  transmission: string;
-  sortBy: 'recent' | 'price_asc' | 'price_desc' | 'year_desc' | 'mileage_asc';
-}
-
-export const DEFAULT_FILTERS: InventoryFilters = {
-  query: '',
-  make: '',
-  model: '',
-  minYear: '',
-  maxYear: '',
-  maxPrice: '',
-  maxMileage: '',
-  condition: '',
-  bodyStyle: '',
-  fuelType: '',
-  transmission: '',
-  sortBy: 'recent',
-};
+export { DEFAULT_FILTERS, type InventoryFilters };
 
 interface CatalogPageProps {
   vehicles: Vehicle[];
@@ -44,6 +18,7 @@ interface CatalogPageProps {
   onAddToCart: (vehicle: Vehicle) => void;
   onBuyNow: (vehicle: Vehicle) => void;
   onToggleCompare: (vehicle: Vehicle) => void;
+  onNavigateUrl?: (url: string) => void;
 }
 
 const PAGE_SIZE = 24;
@@ -59,7 +34,13 @@ export function CatalogPage({
   onAddToCart,
   onBuyNow,
   onToggleCompare,
+  onNavigateUrl,
 }: CatalogPageProps) {
+  const handleLink = (e: MouseEvent<HTMLAnchorElement>, url: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || !onNavigateUrl) return;
+    e.preventDefault();
+    onNavigateUrl(url);
+  };
   const [page, setPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -191,7 +172,7 @@ export function CatalogPage({
             <span>{mobileFiltersOpen ? 'Hide Filters' : 'Filters'}</span>
           </button>
 
-          <label className="inline-flex items-center gap-2 text-xs text-[#5C6066]">
+          <label className="inline-flex items-center gap-2 text-xs text-[#52575E]">
             <span>Sort:</span>
             <select
               value={filters.sortBy}
@@ -207,6 +188,20 @@ export function CatalogPage({
           </label>
         </div>
       </div>
+
+      {/* Crawlable Category Landing Shortcuts */}
+      <nav aria-label="Vehicle Categories" className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+        {SEO_CATEGORIES.map((cat) => (
+          <a
+            key={cat.slug}
+            href={`/cars/${cat.slug}`}
+            onClick={(e) => handleLink(e, `/cars/${cat.slug}`)}
+            className="px-3 py-1.5 rounded-lg border border-[#DCDCD7] bg-white text-[#101214] hover:border-[#047857] hover:text-[#047857] transition-colors font-medium"
+          >
+            {cat.name}
+          </a>
+        ))}
+      </nav>
 
       <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Filter Sidebar */}
@@ -415,7 +410,7 @@ export function CatalogPage({
           ) : (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {paginated.map((vehicle) => (
+                {paginated.map((vehicle, idx) => (
                   <VehicleCard
                     key={vehicle.id}
                     vehicle={vehicle}
@@ -426,6 +421,7 @@ export function CatalogPage({
                     onAddToCart={onAddToCart}
                     onBuyNow={onBuyNow}
                     onToggleCompare={onToggleCompare}
+                    prioritizeImage={idx < 3}
                   />
                 ))}
               </div>

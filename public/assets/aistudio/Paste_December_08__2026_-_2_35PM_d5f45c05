@@ -1,0 +1,1033 @@
+# MASTER AI AGENT PROMPT: CRESTLINE CARS COMPLETE SEO AUDIT, OPTIMIZATION & IMPLEMENTATION
+
+## 1. PROJECT OVERVIEW
+
+You are acting as a Senior Technical SEO Engineer, React.js Developer, Firebase Architect, SEO Strategist and Website Performance Specialist.
+
+Your assignment is to conduct a comprehensive SEO audit and execute a complete SEO improvement project for **Crestline Cars**.
+
+Website: https://crestlinecars.com/
+
+Business: Crestline Cars is an automotive dealership website offering new and fairly used vehicles with low mileage in the United States.
+
+Primary market: United States.
+
+Technology stack:
+- React.js
+- Vite
+- TypeScript
+- Firebase Hosting
+- Firebase Firestore
+- Firebase Authentication
+- Existing Express server
+- Existing application routing and vehicle inventory functionality
+
+Current hosting plan: Firebase Spark (Free).
+
+Preferred canonical domain:
+
+https://crestlinecars.com/
+
+The website is already appearing on Google, but its organic search visibility, technical SEO, content optimization and overall search performance need improvement.
+
+### Your primary mission
+
+Transform Crestline Cars into a technically sound, search-engine-friendly automotive dealership website that Google can efficiently crawl, render, understand and index.
+
+You must work directly with the existing codebase and Firebase environment.
+
+Do not simply produce an SEO report. Audit, plan, implement, test and document the improvements.
+
+---
+
+# 2. PROJECT OBJECTIVES
+
+Your work must achieve the following objectives:
+
+1. Improve Google organic search visibility.
+2. Ensure all important public pages can be crawled and indexed.
+3. Resolve JavaScript rendering and SEO accessibility problems.
+4. Optimize the homepage for relevant automotive search queries.
+5. Optimize individual vehicle detail pages.
+6. Improve inventory category and search landing pages.
+7. Implement comprehensive metadata across all public routes.
+8. Create and maintain accurate XML sitemaps.
+9. Configure robots.txt correctly.
+10. Implement appropriate structured data.
+11. Improve website loading speed and Core Web Vitals.
+12. Improve mobile SEO and accessibility.
+13. Strengthen internal linking.
+14. Develop a sustainable content strategy.
+15. Establish reliable SEO monitoring and reporting.
+
+All improvements must preserve existing website functionality.
+
+---
+
+# 3. PHASE ONE: COMPLETE CODEBASE AND SEO AUDIT
+
+Before changing anything, inspect the entire project.
+
+Do not assume that existing files, components, routes or configurations are structured in a particular way.
+
+Inspect:
+
+- package.json
+- index.html
+- vite.config.ts
+- tsconfig.json
+- firebase.json, if present
+- .firebaserc, if present
+- public/
+- src/
+- src/components/
+- src/pages/
+- src/routes/
+- src/services/
+- Firebase configuration
+- Firestore database access patterns
+- Existing Express server
+- Existing sitemap implementation
+- Existing metadata implementation
+- Existing vehicle inventory implementation
+
+Identify the actual application architecture.
+
+## 3.1 Technical SEO audit
+
+Investigate:
+
+- Whether the homepage delivers meaningful HTML before JavaScript executes.
+- Whether individual vehicle pages are accessible to search engines.
+- Whether important content depends entirely on client-side rendering.
+- Whether page titles are unique.
+- Whether meta descriptions are unique.
+- Whether canonical URLs are implemented.
+- Whether headings are correctly structured.
+- Whether internal links use crawlable anchor elements.
+- Whether images have descriptive alt attributes.
+- Whether robots.txt exists.
+- Whether XML sitemap generation is correct.
+- Whether HTTP status codes are appropriate.
+- Whether redirects work correctly.
+- Whether duplicate URLs exist.
+- Whether pages have accidental noindex directives.
+- Whether important pages return HTTP 200.
+- Whether deleted vehicles return appropriate 404 or 410 responses.
+
+## 3.2 Produce an audit report
+
+Create:
+
+SEO_AUDIT_REPORT.md
+
+For every identified problem, include:
+
+- Problem description.
+- Affected file or URL.
+- Why it matters.
+- Severity: Critical, High, Medium or Low.
+- Recommended solution.
+- Implementation status.
+
+Do not begin major architectural changes before completing this audit.
+
+---
+
+# 4. PHASE TWO: REACT + VITE TECHNICAL SEO
+
+This is one of the most important parts of the project.
+
+The website uses React and Vite. Ensure that important public pages expose meaningful HTML to search engines.
+
+## 4.1 Rendering strategy
+
+Investigate the existing rendering architecture.
+
+The current project must not rely exclusively on client-side JavaScript to expose important SEO content.
+
+Evaluate the following approaches:
+
+1. Build-time prerendering.
+2. Static generation of important public routes.
+3. Server-side rendering.
+4. Other compatible rendering solutions.
+
+### Firebase Spark restriction
+
+The project currently uses Firebase Spark.
+
+Do not introduce Cloud Run, paid server infrastructure or other billing-dependent services without explicit approval.
+
+Prefer a static generation or prerendering solution compatible with Firebase Hosting.
+
+If a complete SSR implementation requires a paid service, document that limitation and provide a Spark-compatible implementation first.
+
+### Important rendering requirements
+
+Ensure that the initial HTML for important public routes includes:
+
+- Correct page title.
+- Meta description.
+- Canonical URL.
+- H1 heading.
+- Main page content.
+- Important vehicle information.
+- Relevant image references.
+- Appropriate structured data.
+
+Preserve React hydration and existing application functionality.
+
+Do not create separate misleading content for search engine crawlers and human visitors.
+
+## 4.2 Route-specific metadata
+
+Implement a centralized SEO metadata system.
+
+Create a reusable component or utility, such as:
+
+SEOHead.tsx
+
+Each public route must support:
+
+- Unique title.
+- Unique meta description.
+- Canonical URL.
+- Robots directives.
+- Open Graph title.
+- Open Graph description.
+- Open Graph image.
+- Twitter card metadata.
+
+Do not use the same metadata across all pages.
+
+Avoid duplicate titles and descriptions.
+
+The metadata must be based on actual page information.
+
+## 4.3 Canonical URL configuration
+
+The official website domain must be:
+
+https://crestlinecars.com/
+
+Ensure that canonical URLs consistently use:
+
+- HTTPS.
+- Non-www hostname.
+- Lowercase URL paths where appropriate.
+- Clean and consistent trailing slash handling.
+
+Configure www to redirect permanently to the preferred non-www hostname.
+
+Do not create redirect loops.
+
+Inspect Firebase custom domain configuration and DNS before changing redirects.
+
+---
+
+# 5. PHASE THREE: HOMEPAGE SEO OPTIMIZATION
+
+The homepage is one of the most important pages on the website.
+
+Optimize it around relevant customer search intent.
+
+## 5.1 Primary keyword themes
+
+Use these as initial keyword targets, not as guaranteed high-volume keywords:
+
+- Affordable cars for sale in USA.
+- New cars for sale in USA.
+- Used cars for sale in USA.
+- Low mileage used cars.
+- Affordable used vehicles.
+- Cars for sale in America.
+
+Research actual search demand and competition before selecting final target keywords.
+
+## 5.2 Homepage metadata
+
+Create a compelling homepage title.
+
+Suggested direction:
+
+Affordable New & Used Cars for Sale in USA | Crestline Cars
+
+Suggested meta description:
+
+Explore new and fairly used low-mileage cars at Crestline Cars. Discover available vehicles, compare specifications and find your next car.
+
+Refine these using actual keyword research and the website's verified offerings.
+
+## 5.3 Homepage heading structure
+
+Use one clear H1.
+
+Suggested H1:
+
+Find Affordable New and Used Cars for Sale
+
+Use meaningful H2 sections, such as:
+
+- Explore Our Available Cars
+- Find Your Next Vehicle
+- Browse Cars by Brand
+- Browse Vehicles by Category
+- Why Choose Crestline Cars?
+- Frequently Asked Questions
+
+Do not force keywords into every heading.
+
+## 5.4 Homepage content
+
+Create useful, original content explaining:
+
+- What Crestline Cars offers.
+- Available vehicle categories.
+- Vehicle condition and mileage information.
+- How customers browse vehicles.
+- How customers make enquiries.
+- How customers contact the dealership.
+
+Only make claims supported by the actual business operations.
+
+Do not invent dealership history, physical locations, guarantees, certifications or customer testimonials.
+
+---
+
+# 6. PHASE FOUR: INDIVIDUAL VEHICLE PAGE SEO
+
+This is a major growth opportunity.
+
+Every published vehicle should have a dedicated, indexable URL.
+
+Example:
+
+https://crestlinecars.com/vehicles/2022-toyota-camry-se
+
+The actual URL structure must follow the existing routing architecture.
+
+## 6.1 Dynamic metadata
+
+Generate unique metadata for every published vehicle.
+
+Example title:
+
+2022 Toyota Camry SE for Sale | Crestline Cars
+
+Example description:
+
+Explore this 2022 Toyota Camry SE at Crestline Cars. View its actual mileage, specifications, condition, price and availability.
+
+Use real Firestore vehicle information.
+
+## 6.2 Vehicle page content
+
+Every vehicle detail page should contain:
+
+- Vehicle name.
+- Year.
+- Make.
+- Model.
+- Trim, where available.
+- Price.
+- Mileage.
+- Condition.
+- Transmission.
+- Fuel type.
+- Engine specifications, where available.
+- Exterior and interior details, where available.
+- Vehicle description.
+- Available photographs.
+- Availability status.
+- Contact or enquiry information.
+
+Do not display missing information as invented specifications.
+
+## 6.3 Vehicle image optimization
+
+For every vehicle image:
+
+- Add descriptive alt text.
+- Use descriptive filenames where practical.
+- Compress images.
+- Use WebP or AVIF where compatible.
+- Implement responsive image sizes.
+- Set image dimensions.
+- Lazy-load images below the fold.
+- Prioritize the main above-the-fold vehicle image.
+- Avoid lazy-loading the primary LCP image.
+
+## 6.4 Vehicle availability and indexing
+
+Establish rules for vehicle inventory status.
+
+Published and available vehicles should be eligible for indexing.
+
+Unpublished vehicles must not appear in public sitemaps.
+
+Sold vehicles should follow an intentional policy.
+
+Depending on business requirements, retain useful sold vehicle pages with an accurate sold status or return an appropriate 410/404 response when permanently removed.
+
+Do not redirect every removed vehicle to the homepage.
+
+---
+
+# 7. PHASE FIVE: INVENTORY AND CATEGORY SEO
+
+Optimize the main vehicle inventory page.
+
+Create useful landing pages for supported categories.
+
+Potential categories include:
+
+- SUVs for sale.
+- Sedans for sale.
+- Trucks for sale.
+- Pickup trucks for sale.
+- Luxury cars for sale.
+- Affordable used cars.
+- Low-mileage used cars.
+
+Only create pages for categories that actually exist in the inventory or have sufficient useful content.
+
+Each category page should have:
+
+- Unique SEO title.
+- Unique meta description.
+- One H1.
+- Useful introductory content.
+- Relevant vehicle listings.
+- Crawlable links to individual vehicles.
+- Breadcrumb navigation.
+- Canonical URL.
+
+Do not generate hundreds of thin, nearly identical pages.
+
+## 7.1 Search and filter pages
+
+Review existing inventory filters.
+
+Avoid indexing every possible combination of filters.
+
+Prevent duplicate and low-value URLs caused by:
+
+- Sorting parameters.
+- Empty filters.
+- Repeated query parameters.
+- Pagination duplication.
+- Search combinations without unique content.
+
+Use canonical and robots directives carefully.
+
+Ensure important inventory pages remain discoverable.
+
+---
+
+# 8. PHASE SIX: XML SITEMAP AND ROBOTS.TXT
+
+Create a reliable sitemap architecture.
+
+## 8.1 XML sitemap
+
+Implement:
+
+/sitemap.xml
+
+It should include:
+
+- Homepage.
+- Important public information pages.
+- Inventory landing pages.
+- Valid published vehicle pages.
+
+Use actual Firestore inventory rather than hardcoded sample vehicle data.
+
+The sitemap must:
+
+- Include canonical URLs only.
+- Exclude unpublished vehicles.
+- Exclude admin pages.
+- Exclude login pages.
+- Exclude private customer pages.
+- Exclude noindex pages.
+- Exclude redirects.
+- Exclude deleted vehicles.
+
+Generate sitemap data from the actual public inventory source.
+
+If the Firestore inventory is too large for a single sitemap, implement sitemap indexing and split sitemaps appropriately.
+
+Do not expose private customer or administrative data through sitemap generation.
+
+## 8.2 Robots.txt
+
+Create:
+
+/robots.txt
+
+Use appropriate crawl rules.
+
+The file must reference:
+
+Sitemap: https://crestlinecars.com/sitemap.xml
+
+Do not accidentally block:
+
+- Homepage.
+- Vehicle detail pages.
+- Public images.
+- CSS files.
+- JavaScript resources required for rendering.
+
+Protect private routes appropriately, but remember that robots.txt is not a security mechanism.
+
+---
+
+# 9. PHASE SEVEN: STRUCTURED DATA
+
+Implement appropriate JSON-LD structured data.
+
+Investigate the currently supported Google structured data specifications before implementation.
+
+Potential types to evaluate:
+
+- Organization.
+- AutoDealer, if the business details meet the requirements.
+- BreadcrumbList.
+- WebSite.
+- Appropriate vehicle or product-related markup where supported.
+
+All structured data must reflect visible, accurate page information.
+
+Never invent:
+
+- Business address.
+- Telephone number.
+- Aggregate ratings.
+- Customer reviews.
+- Prices.
+- Availability.
+- Vehicle specifications.
+
+Use the real business details already provided in the project.
+
+Validate the implementation using:
+
+https://search.google.com/test/rich-results
+
+Also check schema validity with Schema.org's validator.
+
+Do not promise rich results simply because markup has been added.
+
+---
+
+# 10. PHASE EIGHT: INTERNAL LINKING
+
+Improve the website's internal linking architecture.
+
+Important pages should be reachable through normal HTML links.
+
+Implement appropriate links between:
+
+- Homepage and inventory.
+- Homepage and major vehicle categories.
+- Category pages and vehicle detail pages.
+- Vehicle detail pages and related vehicles.
+- Useful informational pages and inventory.
+
+Use descriptive anchor text.
+
+Avoid:
+
+- Generic links everywhere.
+- Broken internal links.
+- Excessive repeated links.
+- Orphaned vehicle pages.
+- JavaScript-only navigation links that search engines cannot reliably follow.
+
+Every important public page should have a logical place in the site hierarchy.
+
+---
+
+# 11. PHASE NINE: CONTENT SEO STRATEGY
+
+Develop a content plan around actual customer search intent in the United States.
+
+Potential content topics:
+
+1. How to Choose a Reliable Used Car.
+2. What to Check Before Buying a Used Vehicle.
+3. Benefits of Buying a Low-Mileage Used Car.
+4. Used Car vs New Car: What Should You Consider?
+5. Things to Know Before Buying Your First Car.
+6. How to Compare Different Car Models.
+7. Popular SUV Options for Families.
+8. Understanding Vehicle Mileage and Condition.
+
+These are initial topic ideas, not instructions to publish automatically.
+
+Research keywords and competitors before selecting topics.
+
+Each article must provide genuine value.
+
+Requirements:
+
+- Original writing.
+- Accurate information.
+- Clear headings.
+- Helpful explanations.
+- Appropriate internal links.
+- Relevant images.
+- Descriptive metadata.
+- Author or editorial information where appropriate.
+
+Do not publish mass-generated, repetitive or low-value content.
+
+Do not create false author credentials or automotive expertise claims.
+
+---
+
+# 12. PHASE TEN: TECHNICAL PERFORMANCE OPTIMIZATION
+
+The previous mobile PageSpeed Insights screenshot showed:
+
+- Performance: 76.
+- Accessibility: 89.
+- Best Practices: 96.
+- SEO: 100.
+
+These are historical baseline measurements and must be retested after implementation.
+
+## 12.1 Core Web Vitals
+
+Target Google's recommended good thresholds:
+
+- LCP: 2.5 seconds or less.
+- INP: 200 milliseconds or less.
+- CLS: 0.1 or less.
+
+## 12.2 Performance tasks
+
+Inspect and optimize:
+
+- JavaScript bundle size.
+- Unnecessary React re-renders.
+- Route-based code splitting.
+- Unused dependencies.
+- Large images.
+- Image loading priorities.
+- Font loading.
+- Render-blocking resources.
+- Third-party scripts.
+- Caching headers.
+- Compression.
+- Mobile responsiveness.
+
+Use Lighthouse and PageSpeed Insights.
+
+Do not optimize only for a score. Real user experience matters.
+
+## 12.3 Accessibility
+
+Improve:
+
+- Semantic HTML.
+- Heading hierarchy.
+- Image alt text.
+- Keyboard navigation.
+- Form labels.
+- Button labels.
+- Color contrast.
+- Focus indicators.
+- Mobile usability.
+
+---
+
+# 13. PHASE ELEVEN: FIREBASE IMPLEMENTATION AND SECURITY
+
+The website uses Firebase Spark.
+
+Respect the limitations of the current plan.
+
+Do not introduce paid infrastructure without approval.
+
+Inspect:
+
+- Firebase Hosting.
+- Firestore.
+- Firebase Authentication.
+- Firestore security rules.
+- Hosting rewrites.
+- Redirect configuration.
+- Deployment configuration.
+- Existing Cloud Functions, if any.
+
+## Important security rules
+
+SEO work must not weaken the existing security model.
+
+Never:
+
+- Expose Firebase service account credentials.
+- Expose private API keys or secrets unnecessarily.
+- Publish customer information.
+- Publish order details.
+- Expose admin dashboard content.
+- Change authentication requirements.
+- Weaken Firestore security rules.
+- Make private collections publicly readable.
+- Put sensitive information into structured data.
+- Make customer tracking pages indexable.
+
+Keep administrative and customer-specific routes out of search indexing.
+
+Use server-side or build-time data access carefully.
+
+Only expose publicly intended vehicle information.
+
+---
+
+# 14. PHASE TWELVE: GOOGLE SEARCH CONSOLE AND ANALYTICS
+
+Integrate the existing Google Search Console property if available.
+
+If the property is not yet configured or reports are still processing, prepare the website for verification and submission.
+
+Tasks:
+
+1. Verify the correct domain property.
+2. Submit the sitemap.
+3. Inspect the homepage.
+4. Inspect important category pages.
+5. Inspect individual vehicle pages.
+6. Monitor indexing reports.
+7. Monitor crawl errors.
+8. Monitor search queries.
+9. Monitor clicks and impressions.
+10. Monitor average search positions.
+
+Use Google Analytics 4 if already configured.
+
+If it is not configured, recommend an implementation and request approval before adding new tracking or consent-related scripts.
+
+Track meaningful events such as:
+
+- Vehicle detail views.
+- Search submissions.
+- Filter usage.
+- Contact clicks.
+- WhatsApp clicks.
+- Enquiry form submissions.
+
+Do not send personal customer information to analytics.
+
+---
+
+# 15. PHASE THIRTEEN: OFF-PAGE SEO AND AUTHORITY
+
+Prepare a legitimate backlink and business visibility strategy.
+
+Research opportunities such as:
+
+- Relevant automotive directories.
+- Legitimate business listings.
+- Automotive publications.
+- Relevant industry associations.
+- Useful guest articles.
+- Automotive resource websites.
+- Genuine business partnerships.
+
+Do not:
+
+- Purchase spam backlinks.
+- Use private blog networks.
+- Create fake business listings.
+- Use automated backlink generators.
+- Spam forums.
+- Create fake reviews.
+- Misrepresent business locations.
+
+Prioritize relevant and trustworthy references.
+
+---
+
+# 16. PHASE FOURTEEN: TESTING AND QUALITY ASSURANCE
+
+No implementation should be considered complete until tested.
+
+## 16.1 Build testing
+
+Run:
+
+npm install
+
+npm run build
+
+Resolve all build errors.
+
+Do not remove existing dependencies or features simply to make the build pass.
+
+## 16.2 Route testing
+
+Test:
+
+- Homepage.
+- Inventory.
+- Category pages.
+- Vehicle detail pages.
+- Contact page.
+- About page.
+- Other public pages.
+
+Also test:
+
+- Nonexistent vehicle routes.
+- Unpublished vehicle routes.
+- Sold vehicle routes.
+- Admin routes.
+- Authentication routes.
+
+## 16.3 SEO testing
+
+Verify:
+
+- Unique page titles.
+- Unique descriptions.
+- Correct canonical URLs.
+- Correct H1 headings.
+- Valid sitemap XML.
+- Correct robots.txt.
+- Valid JSON-LD.
+- No accidental noindex.
+- No broken canonical links.
+- No duplicate sitemap URLs.
+- Correct HTTP status codes.
+- Crawlable internal links.
+- Meaningful initial HTML.
+
+## 16.4 Rendering tests
+
+For each important public page:
+
+1. Fetch the page without executing JavaScript.
+2. Inspect the returned HTML.
+3. Confirm the page contains meaningful content.
+4. Confirm metadata is present.
+5. Confirm the canonical URL is correct.
+6. Confirm vehicle details are accurate.
+
+Also test the page after JavaScript executes to ensure React hydration does not remove or duplicate content.
+
+## 16.5 Performance tests
+
+Run PageSpeed Insights on:
+
+- Homepage.
+- Inventory page.
+- Representative vehicle detail page.
+- Important category pages.
+
+Test mobile and desktop separately.
+
+---
+
+# 17. PHASE FIFTEEN: DEPLOYMENT
+
+Deployment must be handled carefully.
+
+Before production deployment:
+
+1. Create a backup.
+2. Record the existing Firebase project ID.
+3. Confirm the correct Firebase environment.
+4. Review all changed files.
+5. Confirm that existing business functions still work.
+6. Run the production build.
+7. Test locally.
+8. Confirm redirects.
+9. Confirm sitemap generation.
+10. Confirm robots.txt.
+11. Confirm Firebase security rules remain intact.
+
+Do not modify production Firebase configuration, authentication, Firestore rules or DNS records without explaining the changes and obtaining approval.
+
+Do not deploy destructive database migrations.
+
+Prepare a deployment checklist and request approval before making production changes.
+
+After deployment:
+
+- Test the live homepage.
+- Test inventory.
+- Test vehicle details.
+- Test contact links.
+- Test authentication.
+- Test admin functionality.
+- Test sitemap and robots.txt.
+- Test redirects.
+- Check browser console errors.
+
+---
+
+# 18. REQUIRED PROJECT DELIVERABLES
+
+Create and maintain the following documentation.
+
+### 1. SEO_AUDIT_REPORT.md
+
+Detailed initial audit, problems and severity.
+
+### 2. SEO_IMPLEMENTATION_PLAN.md
+
+Implementation phases, dependencies and priorities.
+
+### 3. SEO_IMPLEMENTATION_LOG.md
+
+Every change made, including:
+
+- File modified.
+- What changed.
+- Why it changed.
+- Testing performed.
+- Result.
+
+### 4. SEO_KEYWORD_MAP.md
+
+Keyword groups assigned to specific website pages.
+
+Include primary keywords, secondary keywords, search intent and target URLs.
+
+### 5. SEO_CONTENT_PLAN.md
+
+Content topics, proposed titles, target queries and internal linking opportunities.
+
+### 6. SEO_TEST_REPORT.md
+
+Build results, route tests, rendering tests, metadata tests, sitemap validation and performance results.
+
+### 7. SEO_DEPLOYMENT_GUIDE.md
+
+Deployment instructions, Firebase configuration, rollback procedures and post-deployment verification.
+
+---
+
+# 19. IMPLEMENTATION PRIORITIES
+
+Follow this implementation order.
+
+| Priority | Task | Importance |
+|---|---|---|
+| P0 | Back up project and inspect architecture | Critical |
+| P0 | Resolve initial HTML rendering limitations | Critical |
+| P0 | Implement unique metadata and canonicals | Critical |
+| P0 | Correct sitemap generation | Critical |
+| P0 | Configure robots.txt | Critical |
+| P1 | Optimize vehicle detail pages | High |
+| P1 | Optimize homepage and inventory | High |
+| P1 | Add structured data | High |
+| P1 | Improve internal linking | High |
+| P1 | Resolve domain redirects | High |
+| P2 | Improve images and Core Web Vitals | Medium |
+| P2 | Develop category landing pages | Medium |
+| P2 | Develop content strategy | Medium |
+| P3 | Backlink and authority development | Ongoing |
+| P3 | Monitor and refine rankings | Ongoing |
+
+Do not start low-priority content production while critical rendering and indexing problems remain unresolved.
+
+---
+
+# 20. STRICT RULES FOR THE AI AGENT
+
+These requirements are mandatory.
+
+1. Inspect before modifying.
+2. Work with the existing architecture wherever possible.
+3. Do not unnecessarily rebuild the website.
+4. Do not remove existing features.
+5. Do not invent vehicle information.
+6. Do not invent business details.
+7. Do not create fake reviews or ratings.
+8. Do not generate misleading structured data.
+9. Do not expose customer information.
+10. Do not weaken Firebase security.
+11. Do not introduce paid infrastructure without approval.
+12. Do not deploy untested code.
+13. Do not make destructive Firebase changes.
+14. Do not create hundreds of thin SEO pages.
+15. Do not keyword-stuff website content.
+16. Do not create duplicate or misleading pages for crawlers.
+17. Do not claim that a page is indexed without verification.
+18. Do not claim improved rankings without actual ranking data.
+19. Keep all implementation changes documented.
+20. Preserve existing website functionality throughout the project.
+
+When uncertain about a technical decision, research the current official documentation and explain the trade-offs before proceeding.
+
+---
+
+# 21. DEFINITION OF COMPLETION
+
+The project should only be marked complete when:
+
+- All important public pages expose meaningful content to search engines.
+- Every important page has unique metadata.
+- Canonical URLs are correct.
+- The XML sitemap accurately reflects published inventory.
+- Robots.txt works correctly.
+- Vehicle detail pages have unique content.
+- Structured data is valid and accurate.
+- Important internal links are crawlable.
+- Images are optimized.
+- Core Web Vitals have been measured.
+- Firebase security remains intact.
+- Existing business features still work.
+- Production deployment has been approved and tested.
+- Search Console is configured for monitoring.
+- All documentation is complete.
+
+Do not guarantee first-page rankings or a particular amount of organic traffic. SEO results depend on competition, content quality, authority, indexing and other factors.
+
+---
+
+# 22. FINAL INSTRUCTIONS: HOW TO BEGIN
+
+Start by conducting a read-only inspection of the entire Crestline Cars codebase and Firebase configuration.
+
+Then:
+
+**Step 1:** Produce the SEO audit report.
+
+**Step 2:** Identify the ten most important technical SEO problems.
+
+**Step 3:** Explain the recommended architecture for resolving them within Firebase Spark limitations.
+
+**Step 4:** Produce a prioritized implementation plan.
+
+**Step 5:** Begin implementing the P0 tasks.
+
+**Step 6:** Test every modification.
+
+**Step 7:** Report the results and any remaining issues.
+
+**Step 8:** Continue through the remaining phases in priority order.
+
+Do not stop after producing recommendations.
+
+Your objective is to deliver a fully implemented, tested and documented SEO improvement project for Crestline Cars while preserving the existing website, Firebase infrastructure and business operations.
+
+At the end of each phase, provide:
+
+- Work completed.
+- Files changed.
+- Problems resolved.
+- Tests performed.
+- Test results.
+- Remaining problems.
+- Next implementation tasks.
+
+**FINAL PROJECT GOAL:**
+
+Make https://crestlinecars.com/ a technically strong, search-engine-friendly automotive dealership website capable of earning sustainable organic visibility across relevant car-buying searches in the United States.

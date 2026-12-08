@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
+import fs from 'fs';
 import path from 'path';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
@@ -8,6 +9,10 @@ import {
   buildDefaultSettings,
   buildSeedDiscounts,
 } from './src/data/catalog100.ts';
+import { getCategoryBySlug, getGuideBySlug, SITE_ORIGIN } from './src/seo/categoriesAndGuides.ts';
+import { fetchPublicSiteData } from './src/seo/firestorePublicRest.ts';
+import { resolveRouteSeoMeta, type PublicRouteView, type ResolvedSeoMeta } from './src/seo/seoConfig.ts';
+import { buildSitemapEntries, renderSitemapXml } from './src/seo/sitemap.ts';
 
 const PORT = 3000;
 
@@ -27,41 +32,122 @@ function sanitizeString(val: unknown, maxLen = 500): string {
   return val.trim().slice(0, maxLen);
 }
 
+function escHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function parseServerRoute(pathname: string): PublicRouteView {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/') return { name: 'home' };
+  if (clean === '/vehicles') return { name: 'vehicles' };
+  if (clean.startsWith('/vehicles/')) {
+    return { name: 'vehicle_detail', slug: decodeURIComponent(clean.slice('/vehicles/'.length)) };
+  }
+  if (clean.startsWith('/cars/')) {
+    return { name: 'category', categorySlug: decodeURIComponent(clean.slice('/cars/'.length)) };
+  }
+  if (clean === '/guides') return { name: 'guides' };
+  if (clean.startsWith('/guides/')) {
+    return { name: 'guide_detail', slug: decodeURIComponent(clean.slice('/guides/'.length)) };
+  }
+  if (clean === '/compare') return { name: 'compare' };
+  if (clean === '/checkout' || clean === '/cart') return { name: 'checkout' };
+  if (clean === '/order-status') return { name: 'order_status' };
+  if (clean === '/about') return { name: 'about' };
+  if (clean === '/contact') return { name: 'contact' };
+  if (clean === '/faq') return { name: 'faq' };
+  if (clean === '/purchase-process') return { name: 'purchase_process' };
+  if (clean === '/policies/refund') return { name: 'policy_refund' };
+  if (clean === '/policies/terms') return { name: 'policy_terms' };
+  if (clean === '/policies/privacy') return { name: 'policy_privacy' };
+  if (clean === '/admin') return { name: 'admin' };
+  return { name: 'not_found', attemptedPath: clean };
+}
+
+function injectDynamicHead(templateHtml: string, meta: ResolvedSeoMeta): string {
+  const jsonLdScripts =
+    meta.jsonLd.length > 0
+      ? `\n    <script id="crestline-seo-jsonld" type="application/ld+json">${JSON.stringify(
+          meta.jsonLd.length === 1 ? meta.jsonLd[0] : meta.jsonLd,
+        )}</script>`
+      : '';
+
+  const headBlock = `<title>${escHtml(meta.title)}</title>
+    <meta name="description" content="${escHtml(meta.description)}" />
+    <meta name="robots" content="${escHtml(meta.robots)}" />
+    <link rel="canonical" href="${escHtml(meta.canonicalUrl)}" />
+    <meta property="og:type" content="${escHtml(meta.ogType)}" />
+    <meta property="og:title" content="${escHtml(meta.title)}" />
+    <meta property="og:description" content="${escHtml(meta.description)}" />
+    <meta property="og:url" content="${escHtml(meta.canonicalUrl)}" />
+    <meta property="og:image" content="${escHtml(meta.ogImage)}" />
+    <meta property="og:site_name" content="Crestline Cars" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escHtml(meta.title)}" />
+    <meta name="twitter:description" content="${escHtml(meta.description)}" />
+    <meta name="twitter:image" content="${escHtml(meta.ogImage)}" />${jsonLdScripts}`;
+
+  return templateHtml
+    .replace(/<title>[\s\S]*?<\/title>/i, '')
+    .replace(/<meta\s+name="description"[^>]*>/gi, '')
+    .replace(/<meta\s+name="robots"[^>]*>/gi, '')
+    .replace(/<link\s+rel="canonical"[^>]*>/gi, '')
+    .replace(/<meta\s+property="og:[^"]*"[^>]*>/gi, '')
+    .replace(/<meta\s+name="twitter:[^"]*"[^>]*>/gi, '')
+    .replace(/<script\s+id="crestline-seo-jsonld"[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace('</head>', `    ${headBlock}\n  </head>`);
+}
+
 async function startServer(): Promise<void> {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '5mb' }));
 
   // ========================
-  // PUBLIC SEO & SITEMAP
+  // CANONICAL REDIRECTS (301/302)
   // ========================
-  app.get('/sitemap.xml', (req: Request, res: Response) => {
-    const baseUrl = process.env.APP_URL?.replace(/\/$/, '') || `${req.protocol}://${req.get('host')}`;
-    const staticPaths = [
-      '/',
-      '/vehicles',
-      '/compare',
-      '/purchase-process',
-      '/order-status',
-      '/about',
-      '/contact',
-      '/faq',
-      '/policies/refund',
-      '/policies/terms',
-      '/policies/privacy',
-    ];
-    const publishedVehicles = build100Vehicles();
-    const urls = [
-      ...staticPaths.map((p) => `<url><loc>${baseUrl}${p}</loc></url>`),
-      ...publishedVehicles.map(
-        (v) =>
-          `<url><loc>${baseUrl}/vehicles/${encodeURIComponent(v.slug)}</loc><lastmod>${v.updatedAt.slice(0, 10)}</lastmod></url>`,
-      ),
-    ];
-    res.header('Content-Type', 'application/xml');
+  app.get('/category/:slug', (req: Request, res: Response) => {
+    res.redirect(301, `/cars/${encodeURIComponent(req.params.slug)}`);
+  });
+
+  app.use((req: Request, res: Response, next) => {
+    if (req.method === 'GET' && req.path.length > 1 && req.path.endsWith('/') && !req.path.startsWith('/api/')) {
+      const cleanPath = req.path.replace(/\/+$/, '');
+      const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+      res.redirect(301, `${cleanPath}${qs}`);
+      return;
+    }
+    next();
+  });
+
+  // ========================
+  // PUBLIC ROBOTS.TXT & XML SITEMAP
+  // ========================
+  app.get('/robots.txt', (_req: Request, res: Response) => {
+    res.header('Content-Type', 'text/plain; charset=utf-8');
     res.send(
-      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`,
+      `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /checkout\nDisallow: /cart\nDisallow: /order-status\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`,
     );
+  });
+
+  app.get('/sitemap.xml', async (_req: Request, res: Response) => {
+    try {
+      const { vehicles } = await fetchPublicSiteData();
+      const entries = buildSitemapEntries(vehicles);
+      const xml = renderSitemapXml(entries);
+      res.header('Content-Type', 'application/xml; charset=utf-8');
+      res.header('Cache-Control', 'public, max-age=300');
+      res.send(xml);
+    } catch {
+      const entries = buildSitemapEntries(build100Vehicles());
+      res.header('Content-Type', 'application/xml; charset=utf-8');
+      res.send(renderSitemapXml(entries));
+    }
   });
 
   // ========================
@@ -182,20 +268,84 @@ ${verifiedOrderContext}`;
   });
 
   // ========================
-  // VITE / STATIC SERVING
+  // VITE / PRERENDERED STATIC SERVING WITH HTTP STATUS ENFORCEMENT
   // ========================
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+
+    app.get('*', async (req: Request, res: Response, next) => {
+      const urlPath = req.path;
+      if (urlPath.startsWith('/api/') || urlPath.includes('.')) {
+        next();
+        return;
+      }
+      try {
+        const rawHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);
+        const route = parseServerRoute(urlPath);
+        const { vehicles, settings, content } = await fetchPublicSiteData();
+
+        let statusCode = 200;
+        let effectiveRoute = route;
+        if (route.name === 'not_found') {
+          statusCode = 404;
+        } else if (route.name === 'vehicle_detail') {
+          const found = vehicles.find((v) => v.slug === route.slug || v.id === route.slug);
+          if (!found || found.publicationStatus !== 'Published') {
+            statusCode = 404;
+          }
+        } else if (route.name === 'category' && !getCategoryBySlug(route.categorySlug)) {
+          statusCode = 404;
+          effectiveRoute = { name: 'not_found', attemptedPath: urlPath };
+        } else if (route.name === 'guide_detail' && !getGuideBySlug(route.slug)) {
+          statusCode = 404;
+          effectiveRoute = { name: 'not_found', attemptedPath: urlPath };
+        }
+
+        const hasFilterQuery = route.name === 'vehicles' && Object.keys(req.query).length > 0;
+        const meta = resolveRouteSeoMeta({
+          route: effectiveRoute,
+          vehicles,
+          settings,
+          content,
+          hasFilterQuery,
+        });
+
+        if (meta.robots.includes('noindex')) {
+          res.header('X-Robots-Tag', meta.robots);
+        }
+
+        const html = injectDynamicHead(transformed, meta);
+        res.status(statusCode).header('Content-Type', 'text/html; charset=utf-8').send(html);
+      } catch (e) {
+        next(e);
+      }
+    });
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+    app.use(express.static(distDir, { extensions: ['html'] }));
+    app.get('*', (req: Request, res: Response) => {
+      const clean = req.path.replace(/^\/+|\/+$/g, '');
+      const candidate = clean ? path.join(distDir, clean, 'index.html') : path.join(distDir, 'index.html');
+      if (fs.existsSync(candidate)) {
+        if (['admin', 'checkout', 'cart', 'order-status'].includes(clean)) {
+          res.header('X-Robots-Tag', 'noindex, nofollow');
+        }
+        res.status(200).sendFile(candidate);
+        return;
+      }
+      const notFoundFile = path.join(distDir, '404.html');
+      res.header('X-Robots-Tag', 'noindex, nofollow');
+      if (fs.existsSync(notFoundFile)) {
+        res.status(404).sendFile(notFoundFile);
+      } else {
+        res.status(404).sendFile(path.join(distDir, 'index.html'));
+      }
     });
   }
 

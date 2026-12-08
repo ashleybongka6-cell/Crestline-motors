@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 import {
+  ArrowRight,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -7,9 +8,10 @@ import {
   Search,
   ShieldCheck,
 } from 'lucide-react';
+import { SEO_CATEGORIES } from '../seo/categoriesAndGuides';
 import type { Discount, Vehicle, WebsiteContent, WebsiteSettings } from '../types';
 import { buildWhatsAppUrl, formatUSD, getPrimaryImage } from '../utils/format';
-import { DEFAULT_FILTERS, type InventoryFilters } from './CatalogPage';
+import { DEFAULT_FILTERS, type InventoryFilters } from '../utils/filters';
 import { VehicleCard } from './VehicleCard';
 
 interface HomePageProps {
@@ -24,9 +26,7 @@ interface HomePageProps {
   onBuyNow: (vehicle: Vehicle) => void;
   onToggleCompare: (vehicle: Vehicle) => void;
   onSearchInventory: (nextFilters: InventoryFilters) => void;
-  onGoProcess: () => void;
-  onGoContact: () => void;
-  onGoFaq: () => void;
+  onNavigateUrl: (url: string) => void;
   onOpenChat: () => void;
 }
 
@@ -46,9 +46,7 @@ export function HomePage({
   onBuyNow,
   onToggleCompare,
   onSearchInventory,
-  onGoProcess,
-  onGoContact,
-  onGoFaq,
+  onNavigateUrl,
   onOpenChat,
 }: HomePageProps) {
   const [featuredOffset, setFeaturedOffset] = useState(0);
@@ -62,12 +60,18 @@ export function HomePage({
   const [openPopover, setOpenPopover] = useState<string | null>(null);
   const [page, setPage] = useState(1);
 
+  const handleLink = (e: MouseEvent<HTMLAnchorElement>, url: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onNavigateUrl(url);
+  };
+
   const availableVehicles = useMemo(
     () => vehicles.filter((v) => v.publicationStatus === 'Published' && v.availability === 'Available'),
     [vehicles],
   );
 
-  // Featured pool for the 5-Photo Editorial Mosaic (mirrors Screenshots 1 & 2)
+  // Featured pool for the 5-Photo Editorial Mosaic
   const featuredPool = useMemo(() => {
     const f = availableVehicles.filter((v) => v.featured);
     return f.length >= 5 ? f : availableVehicles.slice(0, 8);
@@ -77,7 +81,6 @@ export function HomePage({
   const mosaicRightTiles = useMemo(() => {
     if (!activeHeroVehicle) return [];
     const others: Array<{ url: string; label: string; vehicle: Vehicle }> = [];
-    // Include secondary gallery shots of the hero vehicle + adjacent featured cars
     if (activeHeroVehicle.images[1]) {
       others.push({
         url: activeHeroVehicle.images[1].url,
@@ -134,7 +137,6 @@ export function HomePage({
       if (sortTab === 'price_asc' || sortTab === 'under_5000') return a.price - b.price;
       if (sortTab === 'mileage_asc') return a.mileage - b.mileage;
       if (sortTab === 'recent') return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      // 'featured' default
       if (a.featured !== b.featured) return a.featured ? -1 : 1;
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
@@ -187,7 +189,7 @@ export function HomePage({
             }}
             className="flex-1 max-w-2xl relative flex items-center"
           >
-            <Search className="w-4 h-4 text-[#71767C] absolute left-3.5 pointer-events-none" aria-hidden="true" />
+            <Search className="w-4 h-4 text-[#52575E] absolute left-3.5 pointer-events-none" aria-hidden="true" />
             <input
               type="text"
               aria-label="Search for cars"
@@ -197,7 +199,7 @@ export function HomePage({
                 setSearchInput(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-10 pr-24 py-2.5 text-sm bg-[#F1F1EE] border border-[#E6E6E2] rounded-lg text-[#101214] placeholder:text-[#71767C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#047857]"
+              className="w-full pl-10 pr-24 py-2.5 text-sm bg-[#F1F1EE] border border-[#E6E6E2] rounded-lg text-[#101214] placeholder:text-[#52575E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#047857]"
             />
             {searchInput && (
               <button
@@ -206,7 +208,7 @@ export function HomePage({
                   setSearchInput('');
                   setPage(1);
                 }}
-                className="absolute right-20 text-xs text-[#71767C] hover:text-[#101214] px-2 cursor-pointer"
+                className="absolute right-20 text-xs text-[#52575E] hover:text-[#101214] px-2 cursor-pointer"
               >
                 Clear
               </button>
@@ -236,18 +238,69 @@ export function HomePage({
         </div>
       </div>
 
-      {/* Signature 5-Photo Featured Editorial Mosaic (Matches Screenshots 1 & 2) */}
+      {/* Primary Semantic H1 Dealership Intro */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#101214] tracking-tight text-balance">
+            Find Affordable New and Used Cars for Sale
+          </h1>
+          <p className="mt-1 text-sm font-normal text-[#4B5563] max-w-2xl">
+            Browse inspected low-mileage sedans, SUVs, pickup trucks, hybrids, and crossovers across the United States priced from $2,000 and above.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <a
+            href="/cars/suvs-for-sale"
+            onClick={(e) => handleLink(e, '/cars/suvs-for-sale')}
+            className="px-3 py-1.5 rounded-lg border border-[#DCDCD7] text-[#101214] hover:border-[#047857] hover:text-[#047857] font-medium"
+          >
+            SUVs
+          </a>
+          <a
+            href="/cars/sedans-for-sale"
+            onClick={(e) => handleLink(e, '/cars/sedans-for-sale')}
+            className="px-3 py-1.5 rounded-lg border border-[#DCDCD7] text-[#101214] hover:border-[#047857] hover:text-[#047857] font-medium"
+          >
+            Sedans
+          </a>
+          <a
+            href="/cars/pickup-trucks-for-sale"
+            onClick={(e) => handleLink(e, '/cars/pickup-trucks-for-sale')}
+            className="px-3 py-1.5 rounded-lg border border-[#DCDCD7] text-[#101214] hover:border-[#047857] hover:text-[#047857] font-medium"
+          >
+            Pickup Trucks
+          </a>
+          <a
+            href="/cars/low-mileage-used-cars"
+            onClick={(e) => handleLink(e, '/cars/low-mileage-used-cars')}
+            className="px-3 py-1.5 rounded-lg border border-[#DCDCD7] text-[#101214] hover:border-[#047857] hover:text-[#047857] font-medium"
+          >
+            Low Mileage
+          </a>
+        </div>
+      </section>
+
+      {/* Signature 5-Photo Featured Editorial Mosaic with Crawlable Anchor Links */}
       {activeHeroVehicle && (
-        <section aria-label="Featured Vehicle Showcase" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+        <section aria-label="Featured Vehicle Showcase" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 rounded-2xl overflow-hidden">
             {/* Large Primary Hero Tile */}
-            <div
-              onClick={() => onViewDetails(activeHeroVehicle)}
-              className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:h-[400px] bg-[#101214] overflow-hidden cursor-pointer group"
+            <a
+              href={`/vehicles/${encodeURIComponent(activeHeroVehicle.slug)}`}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onViewDetails(activeHeroVehicle);
+              }}
+              className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:h-[400px] bg-[#101214] overflow-hidden block group"
             >
               <img
                 src={getPrimaryImage(activeHeroVehicle)}
-                alt={`${activeHeroVehicle.year} ${activeHeroVehicle.make} ${activeHeroVehicle.model}`}
+                alt={`${activeHeroVehicle.year} ${activeHeroVehicle.make} ${activeHeroVehicle.model} ${activeHeroVehicle.trim} — Featured Vehicle at Crestline Cars`}
+                width={960}
+                height={600}
+                fetchPriority="high"
+                decoding="sync"
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
               />
@@ -262,9 +315,9 @@ export function HomePage({
 
               {/* Top-right Headline & Trim Spec */}
               <div className="absolute top-4 right-4 left-24 text-right text-white">
-                <h1 className="text-lg sm:text-2xl font-bold tracking-tight drop-shadow-sm text-balance">
+                <h2 className="text-lg sm:text-2xl font-bold tracking-tight drop-shadow-sm text-balance">
                   {activeHeroVehicle.year} {activeHeroVehicle.make} {activeHeroVehicle.model} {activeHeroVehicle.trim}
-                </h1>
+                </h2>
                 <p className="mt-0.5 text-xs sm:text-sm text-white/85">
                   {activeHeroVehicle.transmission} · {activeHeroVehicle.fuelType} · {Math.round(activeHeroVehicle.mileage / 1000)}k Miles
                 </p>
@@ -272,25 +325,33 @@ export function HomePage({
 
               {/* Bottom-left Price Tag */}
               <div className="absolute bottom-4 left-4 inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-[#101214]/90 backdrop-blur-sm text-white text-sm">
-                <span className="text-white/75 text-xs">{activeHeroVehicle.condition}</span>
+                <span className="text-white/80 text-xs">{activeHeroVehicle.condition}</span>
                 <span className="text-white/35" aria-hidden="true">·</span>
                 <span className="font-mono font-bold text-base tabular-nums">
                   {formatUSD(activeHeroVehicle.price)}
                 </span>
               </div>
-            </div>
+            </a>
 
             {/* Right 2x2 Mosaic Tiles */}
             <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 relative lg:h-[400px]">
               {mosaicRightTiles.map((tile, idx) => (
-                <div
+                <a
                   key={`${tile.vehicle.id}-${idx}`}
-                  onClick={() => onViewDetails(tile.vehicle)}
-                  className="relative h-40 lg:h-full bg-[#ECECE8] overflow-hidden cursor-pointer group"
+                  href={`/vehicles/${encodeURIComponent(tile.vehicle.slug)}`}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onViewDetails(tile.vehicle);
+                  }}
+                  className="relative h-40 lg:h-full bg-[#ECECE8] overflow-hidden block group"
                 >
                   <img
                     src={tile.url}
-                    alt={tile.label}
+                    alt={`${tile.label} — Crestline Cars`}
+                    width={480}
+                    height={300}
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
@@ -298,10 +359,10 @@ export function HomePage({
                   <span className="absolute bottom-2.5 left-2.5 right-10 text-[11px] font-medium text-white truncate">
                     {tile.label}
                   </span>
-                </div>
+                </a>
               ))}
 
-              {/* Carousel Prev / Next Controls (Bottom Right, matching Screenshots 1 & 2) */}
+              {/* Carousel Prev / Next Controls */}
               {featuredPool.length > 1 && (
                 <div className="absolute bottom-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-sm rounded-lg p-1 shadow-md border border-[#E6E6E2]">
                   <button
@@ -334,19 +395,19 @@ export function HomePage({
       )}
 
       {/* Main Inventory Section: Filter Popovers + Underline Sort Tabs + 4-Column Luxury Grid */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        {/* Toolbar matching Screenshots 3–11 */}
+      <section aria-label="Explore Our Available Cars" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-14">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6">
           {/* Left: Heading + Dropdown Filter Chips */}
           <div className="flex flex-wrap items-center gap-2.5 relative">
             <h2 className="text-xl sm:text-2xl font-bold text-[#101214] tracking-tight mr-2">
-              Vehicles
+              Explore Our Available Cars
             </h2>
 
             {/* Years Filter */}
             <div className="relative">
               <button
                 type="button"
+                aria-expanded={openPopover === 'years'}
                 onClick={() => togglePopover('years')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   selectedYearRange
@@ -386,6 +447,7 @@ export function HomePage({
             <div className="relative">
               <button
                 type="button"
+                aria-expanded={openPopover === 'transmission'}
                 onClick={() => togglePopover('transmission')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   selectedTransmission
@@ -431,6 +493,7 @@ export function HomePage({
             <div className="relative">
               <button
                 type="button"
+                aria-expanded={openPopover === 'bodyStyle'}
                 onClick={() => togglePopover('bodyStyle')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   selectedBodyStyle
@@ -476,6 +539,7 @@ export function HomePage({
             <div className="relative">
               <button
                 type="button"
+                aria-expanded={openPopover === 'make'}
                 onClick={() => togglePopover('make')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   selectedMake
@@ -521,6 +585,7 @@ export function HomePage({
             <div className="relative">
               <button
                 type="button"
+                aria-expanded={openPopover === 'price'}
                 onClick={() => togglePopover('price')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   selectedPriceCap
@@ -568,7 +633,7 @@ export function HomePage({
             )}
           </div>
 
-          {/* Right: Underline Sort Tabs matching Screenshots */}
+          {/* Right: Underline Sort Tabs */}
           <div className="flex items-center gap-5 overflow-x-auto border-b border-[#EFEFED] lg:border-b-0 pb-1 lg:pb-0 text-xs font-medium">
             {[
               { id: 'featured', label: 'Featured' },
@@ -589,7 +654,7 @@ export function HomePage({
                   className={`pb-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'border-[#101214] text-[#101214] font-semibold'
-                      : 'border-transparent text-[#6B7280] hover:text-[#101214]'
+                      : 'border-transparent text-[#52575E] hover:text-[#101214]'
                   }`}
                 >
                   {t.label}
@@ -603,7 +668,7 @@ export function HomePage({
         {visibleVehicles.length === 0 ? (
           <div className="p-12 rounded-xl border border-[#E6E6E2] bg-[#FAF9F6] text-center">
             <h3 className="text-base font-semibold text-[#101214]">No vehicles match your active filters</h3>
-            <p className="mt-1 text-xs text-[#5C616B]">Reset filters to browse all 100 curated listings.</p>
+            <p className="mt-1 text-xs text-[#52575E]">Reset filters to browse all curated listings.</p>
             <button
               type="button"
               onClick={resetAllFilters}
@@ -632,7 +697,7 @@ export function HomePage({
 
             {/* Clean Pagination Bar */}
             <div className="mt-12 pt-6 border-t border-[#E6E6E2] flex flex-col sm:flex-row items-center justify-between gap-4">
-              <p className="text-xs text-[#5C616B] tabular-nums">
+              <p className="text-xs text-[#52575E] tabular-nums">
                 Showing {(safePage - 1) * HOME_PAGE_SIZE + 1}–{Math.min(safePage * HOME_PAGE_SIZE, filteredVehicles.length)} of{' '}
                 <strong className="text-[#101214]">{filteredVehicles.length}</strong> available vehicles
               </p>
@@ -683,8 +748,72 @@ export function HomePage({
         )}
       </section>
 
-      {/* Luxury Purchase Process & Direct Coordination Band */}
-      <section className="bg-[#FAF9F6] border-t border-[#E6E6E2] py-14">
+      {/* Browse Vehicles by Category & Brand (Crawlable Internal Links) */}
+      <section aria-label="Browse Vehicles by Category and Brand" className="border-t border-[#E6E6E2] bg-white py-12">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div>
+            <div className="flex items-end justify-between gap-4 mb-5">
+              <div>
+                <h2 className="text-xl font-bold text-[#101214]">Browse Vehicles by Category</h2>
+                <p className="mt-1 text-xs text-[#52575E]">
+                  Explore dedicated U.S. inventory categories curated between $2,000 and $8,500.
+                </p>
+              </div>
+              <a
+                href="/vehicles"
+                onClick={(e) => handleLink(e, '/vehicles')}
+                className="text-xs font-semibold text-[#047857] hover:underline inline-flex items-center gap-1"
+              >
+                <span>All Vehicles</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {SEO_CATEGORIES.map((cat) => {
+                const count = availableVehicles.filter((v) => cat.matches(v)).length;
+                if (count === 0) return null;
+                return (
+                  <a
+                    key={cat.slug}
+                    href={`/cars/${cat.slug}`}
+                    onClick={(e) => handleLink(e, `/cars/${cat.slug}`)}
+                    className="p-4 rounded-xl border border-[#E6E6E2] bg-[#FAF9F6] hover:border-[#047857] transition-colors flex flex-col justify-between gap-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-[#101214]">{cat.name}</span>
+                      <span className="text-xs font-mono font-semibold text-[#047857] tabular-nums">{count}</span>
+                    </div>
+                    <p className="text-xs text-[#4B5563] line-clamp-2">{cat.metaDescription}</p>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <h2 className="text-xl font-bold text-[#101214] mb-4">Browse Cars by Brand</h2>
+            <div className="flex flex-wrap gap-2">
+              {uniqueMakes.map((make) => (
+                <a
+                  key={make}
+                  href={`/vehicles?make=${encodeURIComponent(make)}`}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onSearchInventory({ ...DEFAULT_FILTERS, make });
+                  }}
+                  className="px-3.5 py-2 rounded-lg border border-[#DCDCD7] bg-white text-xs font-medium text-[#101214] hover:border-[#047857] hover:text-[#047857] transition-colors"
+                >
+                  {make}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Why Choose Crestline Cars & Direct Coordination Band */}
+      <section aria-label="Why Choose Crestline Cars" className="bg-[#FAF9F6] border-t border-[#E6E6E2] py-14">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#047857]">
@@ -692,7 +821,7 @@ export function HomePage({
               <span>Direct Dealer Ordering · Zero Online Card Entry</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#101214] tracking-tight text-balance">
-              {content.heroHeadline}
+              Why Choose Crestline Cars?
             </h2>
             <p className="text-sm text-[#4B5563] leading-relaxed max-w-2xl">
               {content.heroSubheadline}
@@ -700,23 +829,23 @@ export function HomePage({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
               <div className="p-4 rounded-xl bg-white border border-[#E6E6E2]">
                 <div className="text-xs font-bold text-[#101214]">01. Reserve via Order</div>
-                <p className="mt-1 text-xs text-[#5C616B]">Submit your order form to generate a verified order number immediately.</p>
+                <p className="mt-1 text-xs text-[#52575E]">Submit your order form to generate a verified order number immediately.</p>
               </div>
               <div className="p-4 rounded-xl bg-white border border-[#E6E6E2]">
                 <div className="text-xs font-bold text-[#101214]">02. Direct Payment Desk</div>
-                <p className="mt-1 text-xs text-[#5C616B]">Receive verified instructions from our team on WhatsApp or email.</p>
+                <p className="mt-1 text-xs text-[#52575E]">Receive verified instructions from our team on WhatsApp or email.</p>
               </div>
               <div className="p-4 rounded-xl bg-white border border-[#E6E6E2]">
                 <div className="text-xs font-bold text-[#101214]">03. External Shipping Code</div>
-                <p className="mt-1 text-xs text-[#5C616B]">Get your assigned shipping code once payment is confirmed.</p>
+                <p className="mt-1 text-xs text-[#52575E]">Get your assigned shipping code once payment is confirmed.</p>
               </div>
             </div>
           </div>
 
           <div className="lg:col-span-5 bg-[#101214] text-white rounded-2xl p-7 space-y-4">
             <h3 className="text-lg font-bold">Need help choosing or arranging delivery?</h3>
-            <p className="text-xs text-white/75 leading-relaxed">
-              Speak directly with our sales desk for vehicle history checks, multi-car orders, or international export shipping details.
+            <p className="text-xs text-white/80 leading-relaxed">
+              Speak directly with our sales desk for vehicle inspection notes, multi-car orders, or delivery details across the United States and export ports.
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <a
@@ -735,28 +864,57 @@ export function HomePage({
               >
                 Ask Assistant
               </button>
-              <button
-                type="button"
-                onClick={() => onSearchInventory(DEFAULT_FILTERS)}
-                className="px-4 py-2.5 rounded-lg border border-white/20 text-white text-xs font-medium hover:bg-white/10 cursor-pointer"
+              <a
+                href="/vehicles"
+                onClick={(e) => handleLink(e, '/vehicles')}
+                className="px-4 py-2.5 rounded-lg border border-white/20 text-white text-xs font-medium hover:bg-white/10"
               >
                 Full Filter View
-              </button>
+              </a>
             </div>
-            <div className="pt-2 flex items-center gap-4 text-xs text-white/70">
-              <button type="button" onClick={onGoProcess} className="hover:text-white underline cursor-pointer">
+            <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-white/80">
+              <a href="/purchase-process" onClick={(e) => handleLink(e, '/purchase-process')} className="hover:text-white underline">
                 Purchase Process
-              </button>
-              <button type="button" onClick={onGoContact} className="hover:text-white underline cursor-pointer">
+              </a>
+              <a href="/guides" onClick={(e) => handleLink(e, '/guides')} className="hover:text-white underline">
+                Buying Guides
+              </a>
+              <a href="/contact" onClick={(e) => handleLink(e, '/contact')} className="hover:text-white underline">
                 Contact Form
-              </button>
-              <button type="button" onClick={onGoFaq} className="hover:text-white underline cursor-pointer">
+              </a>
+              <a href="/faq" onClick={(e) => handleLink(e, '/faq')} className="hover:text-white underline">
                 FAQs
-              </button>
+              </a>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Homepage FAQs Section */}
+      {content.faqs && content.faqs.length > 0 && (
+        <section aria-label="Frequently Asked Questions" className="bg-white border-t border-[#E6E6E2] py-12">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#101214]">Frequently Asked Questions</h2>
+              <a
+                href="/faq"
+                onClick={(e) => handleLink(e, '/faq')}
+                className="text-xs font-semibold text-[#047857] hover:underline"
+              >
+                View All FAQs
+              </a>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {content.faqs.slice(0, 4).map((faq) => (
+                <div key={faq.id} className="p-5 rounded-xl border border-[#E6E6E2] bg-[#FAF9F6] space-y-1.5">
+                  <h3 className="text-sm font-bold text-[#101214]">{faq.question}</h3>
+                  <p className="text-xs text-[#4B5563] leading-relaxed">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
